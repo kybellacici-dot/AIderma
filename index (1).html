@@ -1,0 +1,992 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>DermAI — AI Skin Analysis & Product Scanner</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;1,500&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#0D0C0B;--s1:#161412;--s2:#1E1C19;--s3:#282420;--b1:rgba(255,255,255,.07);--b2:rgba(255,255,255,.14);--coral:#FF6B47;--cd:#D94E28;--teal:#2DD4A0;--purple:#A78BFA;--amber:#F59E0B;--blue:#60A5FA;--red:#F87171;--text:#ECEAE5;--tm:#ABA49A;--ts:#6B6259;}
+html{scroll-behavior:smooth}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+nav{position:fixed;top:0;left:0;right:0;z-index:300;height:58px;background:rgba(13,12,11,.97);backdrop-filter:blur(20px);border-bottom:1px solid var(--b1);display:flex;align-items:center;justify-content:space-between;padding:0 24px;gap:10px}
+.logo{font-family:'Playfair Display',serif;font-size:22px;font-weight:700;color:var(--text)}
+.logo em{color:var(--coral);font-style:italic}
+.nav-r{display:flex;gap:3px}
+.nb{font-size:12px;font-weight:500;color:var(--tm);padding:6px 13px;border-radius:20px;border:none;background:transparent;cursor:pointer;font-family:inherit;transition:all .18s;white-space:nowrap}
+.nb:hover{background:rgba(255,255,255,.06);color:var(--text)}
+.nb.tc{color:var(--teal)}.nb.tc:hover{background:rgba(45,212,160,.1)}
+.page{display:none;padding-top:58px;min-height:100vh}
+.page.active{display:block}
+.btn{display:inline-flex;align-items:center;gap:7px;border:none;cursor:pointer;font-family:inherit;font-weight:600;border-radius:999px;transition:all .2s;font-size:13px;padding:10px 22px}
+.btn-coral{background:var(--coral);color:#fff}.btn-coral:hover{background:var(--cd);transform:translateY(-1px);box-shadow:0 6px 20px rgba(255,107,71,.3)}
+.btn-teal{background:var(--teal);color:#0D0C0B}.btn-teal:hover{background:#25c090;transform:translateY(-1px);box-shadow:0 6px 20px rgba(45,212,160,.3)}
+.btn-ghost{background:transparent;color:var(--tm);border:1.5px solid var(--b2)}.btn-ghost:hover{background:var(--s2);color:var(--text)}
+.btn-sm{padding:7px 16px;font-size:12px}
+.orb{position:absolute;border-radius:50%;pointer-events:none;filter:blur(80px)}
+.orb1{width:500px;height:500px;top:-100px;right:-80px;background:radial-gradient(circle,rgba(255,107,71,.2),transparent 65%);opacity:.55}
+.orb2{width:400px;height:400px;bottom:-80px;left:-80px;background:radial-gradient(circle,rgba(45,212,160,.15),transparent 65%);opacity:.5}
+.orb3{width:260px;height:260px;top:40%;left:28%;background:radial-gradient(circle,rgba(167,139,250,.12),transparent 65%);opacity:.4}
+/* HOME */
+#pg-home{display:flex;align-items:center;justify-content:center;padding:40px 20px 60px;position:relative;overflow:hidden}
+.home-inner{max-width:660px;width:100%;text-align:center;position:relative;z-index:1}
+.hbadge{display:inline-flex;align-items:center;gap:7px;background:rgba(255,107,71,.1);border:1px solid rgba(255,107,71,.22);color:var(--coral);font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;padding:5px 16px;border-radius:999px;margin-bottom:24px}
+.bdot{width:6px;height:6px;border-radius:50%;background:var(--coral);animation:pulse 2s infinite}
+h1{font-family:'Playfair Display',serif;font-size:clamp(36px,7vw,62px);font-weight:700;line-height:1.07;margin-bottom:16px;letter-spacing:-.02em}
+h1 em{color:var(--coral);font-style:italic}
+.hsub{font-size:15px;color:var(--tm);line-height:1.82;max-width:480px;margin:0 auto 38px;font-weight:300}
+.hcards{display:grid;grid-template-columns:1fr 1fr;gap:18px;max-width:620px;margin:0 auto}
+.hc{background:var(--s1);border:1.5px solid var(--b1);border-radius:24px;padding:2.2rem 1.8rem;text-align:center;cursor:pointer;transition:all .28s;position:relative;overflow:hidden}
+.hc::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;border-radius:2px 2px 0 0}
+.hc.c::before{background:linear-gradient(90deg,var(--coral),#ffaa70)}
+.hc.t::before{background:linear-gradient(90deg,var(--teal),var(--blue))}
+.hc:hover{transform:translateY(-5px);box-shadow:0 20px 56px rgba(0,0,0,.5)}
+.hc.c:hover{border-color:rgba(255,107,71,.45)}
+.hc.t:hover{border-color:rgba(45,212,160,.45)}
+.hc-ic{font-size:42px;margin-bottom:16px}
+.hc-title{font-family:'Playfair Display',serif;font-size:21px;font-weight:500;color:var(--text);margin-bottom:9px}
+.hc-desc{font-size:12px;color:var(--tm);line-height:1.72}
+.hc-tag{display:inline-flex;align-items:center;gap:5px;font-size:10px;font-weight:700;padding:3px 11px;border-radius:999px;margin-top:16px;letter-spacing:.06em;text-transform:uppercase}
+.hc-tag.c{background:rgba(255,107,71,.1);color:var(--coral);border:1px solid rgba(255,107,71,.2)}
+.hc-tag.t{background:rgba(45,212,160,.1);color:var(--teal);border:1px solid rgba(45,212,160,.2)}
+@media(max-width:520px){.hcards{grid-template-columns:1fr}}
+/* UPLOAD */
+#pg-upload{padding:70px 20px 60px}
+.uinner{max-width:580px;margin:0 auto;text-align:center}
+.ph2{font-family:'Playfair Display',serif;font-size:clamp(28px,4vw,42px);font-weight:700;color:var(--text);margin-bottom:12px}
+.psub{font-size:14px;color:var(--tm);line-height:1.75;margin-bottom:28px;max-width:460px;margin-left:auto;margin-right:auto}
+.tips{display:flex;gap:9px;justify-content:center;flex-wrap:wrap;margin-bottom:28px}
+.tip{display:flex;align-items:center;gap:7px;background:var(--s2);border:1px solid var(--b1);border-radius:10px;padding:7px 13px;font-size:11px;color:var(--tm)}
+.uzone{border:1.5px dashed rgba(255,107,71,.35);border-radius:24px;padding:2.8rem 2rem;cursor:pointer;transition:all .28s;background:rgba(255,107,71,.03)}
+.uzone:hover,.uzone.drag{border-color:var(--coral);background:rgba(255,107,71,.08);transform:scale(1.01)}
+.uz-ic{font-size:52px;display:block;margin-bottom:14px;animation:floatY 3.2s ease-in-out infinite}
+.uz-title{font-family:'Playfair Display',serif;font-size:24px;font-weight:500;color:var(--text);margin-bottom:8px}
+.uz-sub{font-size:13px;color:var(--tm);margin-bottom:22px;line-height:1.65}
+.uz-btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+input[type=file]{display:none}
+.prev-area{display:none;margin-top:24px;text-align:center}
+.prev-img{width:240px;height:240px;object-fit:cover;border-radius:20px;border:2px solid var(--b2);box-shadow:0 12px 48px rgba(0,0,0,.55)}
+.prev-btns{margin-top:16px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+#upload-err{margin-top:12px}
+/* ANALYZING */
+#pg-analyzing{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:58px 20px 20px}
+.abox{max-width:420px;width:100%;text-align:center}
+.aimg-wrap{position:relative;border-radius:22px;overflow:hidden;aspect-ratio:1/1;margin-bottom:28px;background:#111}
+.aimg{width:100%;height:100%;object-fit:cover;filter:blur(5px) brightness(.42)}
+.scan-beam{position:absolute;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--teal),transparent);animation:scanAnim 2.2s ease-in-out infinite;box-shadow:0 0 18px var(--teal)}
+.aoverlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(13,12,11,.84);backdrop-filter:blur(12px);gap:20px}
+.pring{position:relative;width:90px;height:90px}
+.pring svg{transform:rotate(-90deg)}
+.pr-bg{fill:none;stroke:rgba(255,255,255,.07);stroke-width:6}
+.pr-fill{fill:none;stroke:var(--coral);stroke-width:6;stroke-linecap:round;stroke-dasharray:251;stroke-dashoffset:251;transition:stroke-dashoffset .5s ease}
+.pr-pct{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:'Playfair Display',serif;font-size:23px;font-weight:700;color:var(--text)}
+.a-title{font-family:'Playfair Display',serif;font-size:21px;font-weight:500;color:var(--text)}
+.a-step{font-size:12px;color:var(--ts);font-style:italic;margin-top:5px;min-height:16px}
+.bdots{display:flex;gap:7px;justify-content:center;margin-top:7px}
+.bd{width:7px;height:7px;border-radius:50%;background:var(--coral)}
+.bd1{animation:dotB 1.2s 0s infinite}.bd2{animation:dotB 1.2s .18s infinite}.bd3{animation:dotB 1.2s .36s infinite}
+/* RESULTS */
+#pg-results{padding:72px 20px 60px}
+.rwrap{max-width:980px;margin:0 auto}
+.rtopbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;flex-wrap:wrap;gap:10px}
+.rdone{display:inline-flex;align-items:center;gap:6px;background:rgba(45,212,160,.1);border:1px solid rgba(45,212,160,.2);color:var(--teal);font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:5px 14px;border-radius:999px}
+.alert{border-radius:12px;padding:12px 16px;font-size:12px;line-height:1.65;margin-bottom:16px;display:flex;gap:10px;align-items:flex-start}
+.alert-amber{background:rgba(245,158,11,.09);border:1px solid rgba(245,158,11,.2);color:#FDE68A}
+.alert-red{background:rgba(248,113,113,.09);border:1px solid rgba(248,113,113,.2);color:#FCA5A5}
+.card{background:var(--s1);border:1px solid var(--b1);border-radius:22px;padding:1.6rem}
+.ct{font-family:'Playfair Display',serif;font-size:19px;font-weight:500;color:var(--text);margin-bottom:17px}
+.srow{display:flex;flex-wrap:wrap;gap:14px;justify-content:space-around;align-items:center}
+.sblock{display:flex;flex-direction:column;align-items:center;gap:9px}
+.rw{position:relative}.rw svg{transform:rotate(-90deg)}
+.rt{fill:none;stroke:rgba(255,255,255,.06)}.rf{fill:none;stroke-linecap:round;transition:stroke-dashoffset 1.9s cubic-bezier(.4,0,.2,1)}
+.ri{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.rnum{font-family:'Playfair Display',serif;font-weight:700;color:var(--text);line-height:1}
+.runit{font-size:9px;color:var(--ts);font-weight:600;text-transform:uppercase;letter-spacing:.05em;margin-top:2px}
+.slbl{font-size:11px;color:var(--tm);font-weight:500;text-align:center;max-width:92px}
+.bigv{font-family:'Playfair Display',serif;font-size:44px;font-weight:700;color:var(--text);line-height:1}
+.bigl{font-size:9px;color:var(--ts);font-weight:600;text-transform:uppercase;letter-spacing:.07em;margin-top:4px}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:640px){.two-col{grid-template-columns:1fr}}
+.slbl2{font-size:9px;font-weight:700;color:var(--ts);text-transform:uppercase;letter-spacing:.1em;margin-bottom:14px}
+/* FACE MAP */
+.fmap-wrap{position:relative;border-radius:18px;overflow:hidden;aspect-ratio:1/1}
+.fmap-img{width:100%;height:100%;object-fit:cover;opacity:.82}
+.fmap-grid{position:absolute;inset:0;background-image:linear-gradient(rgba(45,212,160,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(45,212,160,.04) 1px,transparent 1px);background-size:24px 24px}
+.fmap-b1{position:absolute;top:9px;left:9px;background:rgba(0,0,0,.65);backdrop-filter:blur(8px);color:rgba(255,255,255,.9);font-size:9px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:4px 10px;border-radius:999px}
+.fmap-b2{position:absolute;top:9px;right:9px;background:rgba(45,212,160,.9);color:#0D0C0B;font-size:9px;font-weight:700;padding:4px 10px;border-radius:999px}
+.zdot{position:absolute;border-radius:50%;border:2px solid rgba(255,255,255,.72);transform:translate(-50%,-50%);cursor:pointer;transition:transform .2s;animation:pulse 2.4s infinite}
+.zdot:hover{transform:translate(-50%,-50%) scale(1.65)}
+.ztip{position:absolute;bottom:calc(100% + 8px);left:50%;transform:translateX(-50%);background:var(--s2);color:var(--text);font-size:10px;padding:5px 11px;border-radius:8px;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .18s;z-index:10;border:1px solid var(--b2);font-family:inherit}
+.zdot:hover .ztip{opacity:1}
+.fhint{font-size:10px;color:var(--ts);text-align:center;margin-top:7px}
+/* BARS */
+.cbar{margin-bottom:13px}
+.cbar-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:5px}
+.cbar-name{font-size:12px;font-weight:500;color:var(--tm);display:flex;align-items:center;gap:6px}
+.cbar-r{display:flex;align-items:center;gap:7px}
+.sev{font-size:9px;font-weight:700;padding:2px 8px;border-radius:999px}
+.cpct{font-size:11px;font-weight:700;color:var(--tm);min-width:26px;text-align:right}
+.ctrack{height:5px;border-radius:999px;background:rgba(255,255,255,.06);overflow:hidden}
+.cfill{height:100%;border-radius:999px;transition:width 1.9s cubic-bezier(.4,0,.2,1);width:0}
+.dgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px;margin-top:12px}
+.dc{border-radius:12px;padding:11px 12px;border:1px solid transparent}
+.dcn{font-size:9px;font-weight:600;color:var(--tm);margin-bottom:5px;line-height:1.3}
+.dcv{font-family:'Playfair Display',serif;font-size:26px;font-weight:700;color:var(--text);line-height:1}
+.dcs{font-size:9px;font-weight:700;margin-top:2px}
+.stag{display:inline-flex;align-items:center;gap:5px;background:rgba(96,165,250,.1);border:1px solid rgba(96,165,250,.2);color:var(--blue);font-size:11px;font-weight:700;padding:4px 12px;border-radius:999px;margin-bottom:10px}
+.obs{background:var(--s2);border:1px solid var(--b1);border-radius:14px;padding:1.2rem 1.3rem;font-size:13px;color:var(--tm);line-height:1.82;margin-bottom:16px}
+.obs strong{color:var(--text)}
+/* AI LOADING */
+.ai-load{display:flex;align-items:center;gap:12px;color:var(--tm);font-size:13px;padding:20px;background:var(--s1);border-radius:14px;border:1px solid var(--b1);margin-bottom:14px}
+.ai-spin{width:20px;height:20px;border:2px solid rgba(255,255,255,.08);border-top-color:var(--purple);border-radius:50%;animation:spin .7s linear infinite;flex-shrink:0}
+/* PRODUCT RECS */
+.precs-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.prec{background:var(--s2);border:1px solid var(--b1);border-radius:16px;padding:1.1rem 1.2rem;transition:all .22s;position:relative;overflow:hidden}
+.prec::after{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--coral),var(--purple))}
+.prec:hover{border-color:var(--b2);transform:translateY(-2px)}
+.prec-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:6px}
+.prec-name{font-size:13px;font-weight:600;color:var(--text);line-height:1.35;flex:1}
+.prec-type{font-size:9px;font-weight:700;padding:3px 8px;border-radius:999px;background:rgba(167,139,250,.12);color:var(--purple);border:1px solid rgba(167,139,250,.2);white-space:nowrap}
+.prec-brand{font-size:10px;color:var(--ts);margin-bottom:7px}
+.prec-why{font-size:12px;color:var(--tm);line-height:1.65;margin-bottom:7px}
+.prec-ings{font-size:11px;color:var(--ts);line-height:1.5}
+.prec-ings b{color:var(--tm)}
+.prec-tags{display:flex;gap:5px;flex-wrap:wrap;margin-top:9px}
+.ptag{font-size:9px;font-weight:700;padding:2px 8px;border-radius:999px;border:1px solid transparent}
+.ptag-c{background:rgba(255,107,71,.1);color:var(--coral);border-color:rgba(255,107,71,.2)}
+.ptag-t{background:rgba(45,212,160,.1);color:var(--teal);border-color:rgba(45,212,160,.18)}
+/* RECS */
+.rgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+.rc{background:var(--s2);border:1px solid var(--b1);border-radius:14px;padding:.95rem 1.1rem;display:flex;align-items:flex-start;gap:11px;transition:border-color .2s}
+.rc:hover{border-color:var(--b2)}
+.rcic{font-size:19px;flex-shrink:0;margin-top:2px}
+.rcn{font-size:13px;font-weight:600;color:var(--text);margin-bottom:3px}
+.rctag{font-size:9px;font-weight:700;padding:2px 7px;border-radius:999px;float:right;margin-left:6px;margin-top:2px}
+.rcd{font-size:11px;color:var(--tm);line-height:1.65}
+.adv{font-size:13px;color:var(--tm);line-height:1.82}
+.adv strong{color:var(--text)}
+.adv p{margin-bottom:10px}
+.adv p:last-child{margin-bottom:0}
+/* SCANNER */
+#pg-scanner{padding:72px 20px 60px}
+.scan-inner{max-width:980px;margin:0 auto}
+.scan-head{text-align:center;margin-bottom:30px;padding-top:12px}
+.scan-badge{display:inline-flex;align-items:center;gap:7px;background:rgba(45,212,160,.1);border:1px solid rgba(45,212,160,.2);color:var(--teal);font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;padding:5px 14px;border-radius:999px;margin-bottom:20px}
+h2.stitle{font-family:'Playfair Display',serif;font-size:clamp(28px,5vw,48px);font-weight:700;line-height:1.1;margin-bottom:12px;color:var(--text);letter-spacing:-.02em}
+h2.stitle em{color:var(--teal);font-style:italic}
+.ssub{font-size:14px;color:var(--tm);max-width:480px;margin:0 auto;line-height:1.78;font-weight:300}
+.sbar{display:flex;gap:10px;max-width:640px;margin:26px auto 6px}
+.sinput{flex:1;background:var(--s1);border:1.5px solid var(--b2);border-radius:16px;padding:14px 20px;font-size:15px;color:var(--text);font-family:inherit;outline:none;transition:border-color .25s,box-shadow .25s;min-width:0}
+.sinput::placeholder{color:var(--ts)}
+.sinput:focus{border-color:var(--teal);box-shadow:0 0 0 4px rgba(45,212,160,.1)}
+.snote{text-align:center;font-size:11px;color:var(--ts);margin-bottom:24px}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:13px}
+.pcard{background:var(--s1);border:1px solid var(--b1);border-radius:18px;padding:1rem;cursor:pointer;transition:all .22s;text-align:center}
+.pcard:hover{border-color:var(--teal);transform:translateY(-3px);box-shadow:0 12px 36px rgba(0,0,0,.45)}
+.pcard-img{width:76px;height:76px;object-fit:contain;border-radius:12px;background:var(--s2);margin:0 auto 11px;display:block}
+.pcard-name{font-size:12px;font-weight:600;color:var(--text);margin-bottom:4px;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.pcard-brand{font-size:10px;color:var(--ts)}
+.smsg{text-align:center;padding:40px 20px;font-size:13px;color:var(--ts);background:var(--s1);border-radius:18px;border:1px solid var(--b1)}
+.sload{text-align:center;padding:44px}
+.spinner{width:34px;height:34px;border:3px solid rgba(255,255,255,.07);border-top-color:var(--teal);border-radius:50%;animation:spin .85s linear infinite;margin:0 auto 13px}
+.pdetail{display:none;margin-top:6px}
+.backbtn{display:inline-flex;align-items:center;gap:6px;color:var(--ts);font-size:12px;font-weight:600;cursor:pointer;background:none;border:none;font-family:inherit;padding:0;margin-bottom:20px;transition:color .18s}
+.backbtn:hover{color:var(--text)}
+.phdr{background:var(--s1);border:1px solid var(--b1);border-radius:24px;padding:1.9rem;position:relative;overflow:hidden;margin-bottom:14px}
+.phdr::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--teal),var(--purple),var(--coral))}
+.phdr-inner{display:flex;align-items:flex-start;gap:20px;flex-wrap:wrap}
+.phdr-img{width:108px;height:108px;object-fit:contain;border-radius:16px;background:var(--s2);flex-shrink:0;border:1px solid var(--b1)}
+.phdr-info{flex:1;min-width:180px}
+.pname{font-family:'Playfair Display',serif;font-size:23px;font-weight:500;color:var(--text);margin-bottom:4px;line-height:1.3}
+.pbrand{font-size:12px;color:var(--ts);margin-bottom:13px}
+.pbadges{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.pbadge{font-size:10px;font-weight:700;padding:4px 13px;border-radius:999px;border:1px solid transparent}
+.pb-safe{background:rgba(45,212,160,.1);color:var(--teal);border-color:rgba(45,212,160,.22)}
+.pb-caution{background:rgba(245,158,11,.1);color:var(--amber);border-color:rgba(245,158,11,.22)}
+.pb-avoid{background:rgba(248,113,113,.1);color:var(--red);border-color:rgba(248,113,113,.22)}
+.stiles{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px}
+.stile{flex:1 1 82px;background:var(--s2);border:1px solid var(--b1);border-radius:14px;padding:12px 14px;text-align:center}
+.stile-n{font-family:'Playfair Display',serif;font-size:28px;font-weight:700;line-height:1}
+.stile-l{font-size:9px;color:var(--ts);font-weight:700;text-transform:uppercase;letter-spacing:.06em;margin-top:4px}
+.ai-sum{background:var(--s2);border:1px solid var(--b1);border-radius:14px;padding:1.2rem 1.3rem;font-size:13px;color:var(--tm);line-height:1.82;margin-bottom:14px}
+.ai-sum strong{color:var(--text)}
+.cblock{background:rgba(245,158,11,.07);border:1px solid rgba(245,158,11,.18);border-radius:16px;padding:1.2rem;margin-bottom:14px}
+.cblock-t{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--ts);margin-bottom:12px}
+.crow{display:flex;align-items:flex-start;gap:9px;margin-bottom:8px}
+.cdot{width:8px;height:8px;border-radius:50%;flex-shrink:0;margin-top:4px}
+.cname{font-size:12px;font-weight:600;color:var(--text);text-transform:capitalize}
+.cnote{font-size:11px;color:var(--tm);margin-top:1px}
+.ingsec{background:var(--s1);border:1px solid var(--b1);border-radius:22px;padding:1.6rem;margin-bottom:14px}
+.ingsec-t{font-size:15px;font-weight:700;color:var(--text);margin-bottom:5px}
+.ingsec-c{font-size:11px;color:var(--ts);margin-bottom:16px}
+.ing-legend{display:flex;gap:18px;flex-wrap:wrap;padding:10px 15px;background:var(--s2);border-radius:11px;margin-bottom:16px;font-size:11px;color:var(--tm)}
+.ing-legend span{display:flex;align-items:center;gap:6px}
+.ldot{width:9px;height:9px;border-radius:50%;flex-shrink:0}
+.irow{display:flex;align-items:flex-start;gap:11px;padding:11px 0;border-bottom:1px solid var(--b1)}
+.irow:last-child{border-bottom:none}
+.idot{width:9px;height:9px;border-radius:50%;flex-shrink:0;margin-top:5px}
+.iname{font-size:13px;font-weight:600;color:var(--text);text-transform:capitalize;line-height:1.3}
+.irole{font-size:11px;color:var(--tm);margin-top:2px;line-height:1.55}
+.inote{font-size:10px;color:var(--amber);font-style:italic;margin-top:3px}
+.itags{display:flex;gap:5px;flex-wrap:wrap;margin-top:5px}
+.itag{font-size:9px;font-weight:700;padding:2px 8px;border-radius:999px;text-transform:uppercase;letter-spacing:.04em}
+.itag-b{background:rgba(45,212,160,.12);color:var(--teal)}
+.itag-c{background:rgba(245,158,11,.12);color:var(--amber)}
+.itag-a{background:rgba(248,113,113,.12);color:var(--red)}
+/* HOW */
+#pg-how{padding:72px 20px 60px}
+.how-wrap{max-width:960px;margin:0 auto;text-align:center}
+.how-tag{font-size:10px;font-weight:700;color:var(--coral);text-transform:uppercase;letter-spacing:.12em;margin-bottom:10px}
+.how-h2{font-family:'Playfair Display',serif;font-size:clamp(26px,4vw,44px);font-weight:700;margin-bottom:12px;color:var(--text)}
+.how-h2 em{color:var(--coral);font-style:italic}
+.how-p{font-size:14px;color:var(--tm);max-width:520px;margin:0 auto 44px;line-height:1.82;font-weight:300}
+.how-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px;text-align:left}
+.hwc{background:var(--s1);border:1px solid var(--b1);border-radius:18px;padding:1.3rem;transition:border-color .2s}
+.hwc:hover{border-color:var(--b2)}
+.hwstep{font-size:10px;font-weight:700;color:var(--coral);letter-spacing:.08em;margin-bottom:9px}
+.hwc h4{font-size:13px;font-weight:600;color:var(--text);margin-bottom:6px}
+.hwc p{font-size:12px;color:var(--tm);line-height:1.7}
+footer{background:var(--s1);border-top:1px solid var(--b1);padding:2.6rem 20px;text-align:center}
+.ftlogo{font-family:'Playfair Display',serif;font-size:22px;font-weight:700;color:var(--text);margin-bottom:9px}
+.ftlogo em{color:var(--coral);font-style:italic}
+footer p{font-size:11px;color:var(--ts);max-width:500px;margin:0 auto 5px;line-height:1.78}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.35;transform:scale(.82)}}
+@keyframes floatY{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+@keyframes scanAnim{0%{top:0;opacity:1}88%{opacity:1}100%{top:100%;opacity:0}}
+@keyframes dotB{0%,80%,100%{transform:scale(.18);opacity:.25}40%{transform:scale(1);opacity:1}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:translateY(0)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+.fade-in{animation:fadeUp .48s ease both}
+@media(max-width:480px){.nav-r .nb:not(.tc){display:none}}
+</style>
+</head>
+<body>
+<nav>
+  <div class="logo">Derm<em>AI</em></div>
+  <div class="nav-r">
+    <button class="nb" onclick="go('home')">Home</button>
+    <button class="nb" onclick="go('upload')">&#128247; Face Scan</button>
+    <button class="nb tc" onclick="go('scanner')">&#128269; Products</button>
+    <button class="nb" onclick="go('how')">How It Works</button>
+  </div>
+</nav>
+
+<!-- HOME -->
+<div id="pg-home" class="page active">
+  <div class="orb orb1"></div><div class="orb orb2"></div><div class="orb orb3"></div>
+  <div class="home-inner fade-in">
+    <div class="hbadge"><span class="bdot"></span>Gemini AI Vision &middot; Real Analysis &middot; Free</div>
+    <h1>Real AI Skin Analysis,<br/><em>Accurate Results</em></h1>
+    <p class="hsub">Upload a selfie and Gemini AI analyses your actual skin — seeing acne, redness, dark spots, texture and more. Or search thousands of products for a full ingredient breakdown.</p>
+    <div class="hcards">
+      <div class="hc c" onclick="go('upload')">
+        <div class="hc-ic">&#128247;</div>
+        <div class="hc-title">Face Skin Scan</div>
+        <div class="hc-desc">Upload or take a selfie. Gemini AI examines your actual skin, scores 8 concerns individually, and gives you a treatment plan specific to your skin condition.</div>
+        <div class="hc-tag c">&#10003; Upload or Camera &middot; AI Powered</div>
+      </div>
+      <div class="hc t" onclick="go('scanner')">
+        <div class="hc-ic">&#129469;</div>
+        <div class="hc-title">Product Scanner</div>
+        <div class="hc-desc">Search any skincare product. AI analyses every ingredient — telling you exactly what it does and whether it is beneficial, a caution or a concern for your skin.</div>
+        <div class="hc-tag t">&#10003; AI Ingredient Analysis</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- UPLOAD -->
+<div id="pg-upload" class="page">
+  <div class="uinner fade-in">
+    <h2 class="ph2">Scan Your Face</h2>
+    <p class="psub">Take or upload a close-up selfie. Gemini AI will analyse your actual skin and give you an honest, personalised report — different for every person based on what it sees.</p>
+    <div class="tips">
+      <div class="tip"><span>&#128161;</span>Good even lighting</div>
+      <div class="tip"><span>&#128247;</span>Face fills the frame</div>
+      <div class="tip"><span>&#128683;</span>No glasses or filters</div>
+      <div class="tip"><span>&#127774;</span>Plain background</div>
+    </div>
+    <div class="uzone" id="uzone" onclick="document.getElementById('fi').click()" ondragover="onDragOver(event)" ondragleave="onDragLeave(event)" ondrop="onDrop(event)">
+      <span class="uz-ic">&#128247;</span>
+      <div class="uz-title">Drop your photo here</div>
+      <div class="uz-sub">Click to browse your gallery, or use Camera for a new selfie.<br/><small style="opacity:.65">Your photo is only used for this analysis and never stored.</small></div>
+      <div class="uz-btns">
+        <button class="btn btn-coral" onclick="event.stopPropagation();document.getElementById('fi').click()">&#128194; Browse Photo</button>
+        <button class="btn btn-ghost" onclick="event.stopPropagation();document.getElementById('ci').click()">&#128247; Camera</button>
+      </div>
+    </div>
+    <input type="file" id="fi" accept="image/*" onchange="photoChosen(this.files[0])"/>
+    <input type="file" id="ci" accept="image/*" capture="user" onchange="photoChosen(this.files[0])"/>
+    <div class="prev-area" id="prev-area">
+      <img class="prev-img" id="prev-img" src="" alt=""/>
+      <div class="prev-btns">
+        <button class="btn btn-coral" onclick="beginAnalysis()">&#128302; Analyse My Skin</button>
+        <button class="btn btn-ghost btn-sm" onclick="clearPhoto()">&#10005; Change Photo</button>
+      </div>
+    </div>
+    <div id="upload-err"></div>
+  </div>
+</div>
+
+<!-- ANALYZING -->
+<div id="pg-analyzing" class="page">
+  <div class="abox fade-in">
+    <div class="aimg-wrap">
+      <img class="aimg" id="aimg" src="" alt=""/>
+      <div class="scan-beam"></div>
+      <div class="aoverlay">
+        <div class="pring">
+          <svg width="90" height="90" viewBox="0 0 90 90"><circle class="pr-bg" cx="45" cy="45" r="39" stroke-width="6"/><circle class="pr-fill" id="pr" cx="45" cy="45" r="39" stroke-width="6"/></svg>
+          <div class="pr-pct" id="pr-pct">0%</div>
+        </div>
+        <div><div class="a-title">Gemini AI Analysing Your Skin</div><div class="a-step" id="a-step">Sending to AI&hellip;</div></div>
+        <div class="bdots"><div class="bd bd1"></div><div class="bd bd2"></div><div class="bd bd3"></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- RESULTS -->
+<div id="pg-results" class="page">
+  <div class="rwrap">
+    <div class="rtopbar">
+      <span class="rdone">&#10003; Analysis Complete</span>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn btn-teal btn-sm" onclick="go('scanner')">&#128269; Scan a Product</button>
+        <button class="btn btn-ghost btn-sm" onclick="go('upload')">&#8617; New Scan</button>
+      </div>
+    </div>
+    <div class="alert alert-amber"><span>&#9888;&#65039;</span><div><strong>Educational only.</strong> DermAI is not a medical tool. Consult a licensed dermatologist for skin health concerns.</div></div>
+    <div class="card fade-in" style="margin-bottom:16px"><div class="ct">Your Skin Profile</div><div class="srow" id="srow"></div></div>
+    <div class="two-col" style="margin-bottom:16px">
+      <div>
+        <div class="slbl2" style="margin-bottom:9px">Face Zone Map</div>
+        <div class="fmap-wrap" id="fmap"><img class="fmap-img" id="fmap-img" src="" alt=""/><div class="fmap-grid"></div><div class="fmap-b1">AI Analysed</div><div class="fmap-b2">&#10003; Complete</div></div>
+        <div class="fhint">Hover dots to explore zones</div>
+      </div>
+      <div class="card"><div class="slbl2">Skin Concerns</div><div id="cbars"></div></div>
+    </div>
+    <div class="card fade-in" style="margin-bottom:16px"><div class="ct">Concern Distribution</div><div class="dgrid" id="dgrid"></div></div>
+    <div id="obs-sec" style="margin-bottom:16px"></div>
+    <div style="margin-bottom:18px">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;flex-wrap:wrap;gap:8px">
+        <div style="font-family:'Playfair Display',serif;font-size:20px;font-weight:500;color:var(--text)">&#10024; AI Product Recommendations</div>
+        <span style="display:inline-flex;align-items:center;gap:5px;background:rgba(167,139,250,.1);border:1px solid rgba(167,139,250,.2);color:var(--purple);font-size:9px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;padding:3px 10px;border-radius:999px">&#129302; Gemini AI</span>
+      </div>
+      <div id="ai-prods"></div>
+    </div>
+    <div style="margin-bottom:16px"><div style="font-family:'Playfair Display',serif;font-size:19px;font-weight:500;color:var(--text);margin-bottom:14px">Your Personalised Routine</div><div class="rgrid" id="rgrid"></div></div>
+    <div class="card fade-in"><div class="ct">Skin Advice</div><div class="adv" id="advbox"></div></div>
+  </div>
+</div>
+
+<!-- SCANNER -->
+<div id="pg-scanner" class="page">
+  <div class="scan-inner">
+    <div class="scan-head fade-in">
+      <div class="scan-badge"><span class="bdot" style="background:var(--teal)"></span>AI Ingredient Analysis &middot; Free Database</div>
+      <h2 class="stitle">Search Any<br/><em>Skincare Product</em></h2>
+      <p class="ssub">Search by product name or brand. We pull every ingredient and AI rates each one — what it does, whether it is safe, a caution, or a concern for your skin.</p>
+    </div>
+    <div class="sbar fade-in">
+      <input class="sinput" id="sq" type="text" placeholder="e.g. CeraVe Moisturising Cream, The Ordinary Niacinamide, La Roche-Posay Effaclar..." onkeydown="if(event.key==='Enter')doSearch()"/>
+      <button class="btn btn-teal" onclick="doSearch()">&#128269; Search</button>
+    </div>
+    <div class="snote">Searches Open Beauty Facts database &middot; AI analysis by Gemini</div>
+    <div id="sarea"></div>
+    <div class="pdetail" id="pdetail">
+      <button class="backbtn" onclick="closeDetail()">&#8592; Back to results</button>
+      <div id="pdetail-content"></div>
+    </div>
+  </div>
+</div>
+
+<!-- HOW IT WORKS -->
+<div id="pg-how" class="page">
+  <div class="how-wrap fade-in">
+    <div class="how-tag">How It Works</div>
+    <h2 class="how-h2">Real AI, Real Results,<br/><em>No Guesswork</em></h2>
+    <p class="how-p">DermAI uses Google Gemini AI to actually see your skin and read product ingredients. Every result is personalised to the individual — not a one-size-fits-all analysis.</p>
+    <div class="how-grid">
+      <div class="hwc"><div class="hwstep">&#128247; STEP 01</div><h4>Upload Your Selfie</h4><p>Take a close-up selfie or upload from your gallery. Good lighting and no filters give the most accurate results.</p></div>
+      <div class="hwc"><div class="hwstep">&#129302; STEP 02</div><h4>Gemini AI Sees Your Skin</h4><p>Gemini Vision AI examines your actual photo — identifying acne, redness, dark spots, texture, oiliness, wrinkles and more.</p></div>
+      <div class="hwc"><div class="hwstep">&#128202; STEP 03</div><h4>8 Individual Scores</h4><p>Each concern is scored 0 to 100 based on what the AI actually sees in your photo. Severe acne scores high. Clear skin scores low. No defaults.</p></div>
+      <div class="hwc"><div class="hwstep">&#10024; STEP 04</div><h4>Personalised Treatment Plan</h4><p>AI recommends specific products matched to your highest-scoring concerns — different for every person.</p></div>
+      <div class="hwc"><div class="hwstep">&#128269; STEP 05</div><h4>Search Products</h4><p>Type any product name or brand. We search a free database of hundreds of thousands of skincare products.</p></div>
+      <div class="hwc"><div class="hwstep">&#129514; STEP 06</div><h4>AI Ingredient Breakdown</h4><p>Gemini AI reads every ingredient and tells you what it does, whether it is beneficial, a caution or a concern — with specific notes.</p></div>
+    </div>
+    <div style="margin-top:44px;display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
+      <button class="btn btn-coral" onclick="go('upload')">&#128247; Scan My Face</button>
+      <button class="btn btn-teal" onclick="go('scanner')">&#128269; Search Products</button>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <div class="ftlogo">Derm<em>AI</em></div>
+  <p>Powered by <strong style="color:var(--tm)">Google Gemini AI</strong> &middot; Product data from <a href="https://world.openbeautyfacts.org" target="_blank" style="color:var(--teal);text-decoration:none">Open Beauty Facts</a></p>
+  <p style="opacity:.35;margin-top:5px">Educational purposes only &middot; Not medical advice &middot; Consult a licensed dermatologist</p>
+</footer>
+
+<script>
+// ══ ROUTING ══════════════════════════════════════
+var PAGES=['home','upload','analyzing','results','scanner','how'];
+function go(id){
+  PAGES.forEach(function(p){var el=document.getElementById('pg-'+p);if(el)el.className='page'+(p===id?' active':'');});
+  window.scrollTo(0,0);
+}
+
+// ══ CALL AI (direct browser → Gemini) ═══════════
+var GKEY = 'AIzaSyAKYnmnkhWDcJpuaz4uCNwDEIS0rOrDQGk';
+function callAI(msgs, maxTok, onOk, onFail){
+  var lastMsg = msgs[msgs.length-1];
+  var parts = [];
+  if(Array.isArray(lastMsg.content)){
+    lastMsg.content.forEach(function(p){
+      if(p.type==='image' && p.source && p.source.data){
+        parts.push({inlineData:{mimeType:p.source.media_type||'image/jpeg',data:p.source.data}});
+      } else if(p.type==='text' && p.text){
+        parts.push({text:p.text});
+      }
+    });
+  } else {
+    parts.push({text:String(lastMsg.content)});
+  }
+  fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key='+GKEY,{
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({
+      contents:[{parts:parts}],
+      generationConfig:{maxOutputTokens:maxTok||1500,temperature:0.1}
+    })
+  })
+  .then(function(r){return r.json();})
+  .then(function(d){
+    if(!d){onFail('No response.');return;}
+    if(d.error){
+      var msg = d.error.message||JSON.stringify(d.error);
+      onFail(msg);return;
+    }
+    var txt = '';
+    try{ txt = d.candidates[0].content.parts[0].text || ''; }catch(e){}
+    if(!txt){onFail('Empty response. Please try again.');return;}
+    onOk(txt);
+  })
+  .catch(function(e){onFail('Network error: '+(e.message||'Check your connection.'));});
+}
+
+function safeParseJSON(txt){
+  var s=txt.replace(/```json\s*/gi,'').replace(/```\s*/g,'').trim();
+  // Try direct
+  try{return JSON.parse(s);}catch(e){}
+  // Find object
+  var i1=s.indexOf('{'),i2=s.lastIndexOf('}');
+  if(i1!==-1&&i2>i1){try{return JSON.parse(s.slice(i1,i2+1));}catch(e){}}
+  // Find array
+  var j1=s.indexOf('['),j2=s.lastIndexOf(']');
+  if(j1!==-1&&j2>j1){try{return JSON.parse(s.slice(j1,j2+1));}catch(e){}}
+  throw new Error('Could not read AI response. Please try again.');
+}
+
+// ══ PHOTO UPLOAD ══════════════════════════════════
+var pUrl=null,pB64=null,pMime=null;
+function onDragOver(e){e.preventDefault();document.getElementById('uzone').classList.add('drag');}
+function onDragLeave(){document.getElementById('uzone').classList.remove('drag');}
+function onDrop(e){e.preventDefault();document.getElementById('uzone').classList.remove('drag');var f=e.dataTransfer.files[0];if(f&&f.type.startsWith('image/'))photoChosen(f);}
+function photoChosen(f){
+  if(!f)return;
+  pMime=f.type||'image/jpeg';
+  if(['image/jpeg','image/png','image/gif','image/webp'].indexOf(pMime)===-1)pMime='image/jpeg';
+  var r=new FileReader();
+  r.onload=function(e){
+    pUrl=e.target.result;pB64=pUrl.split(',')[1];
+    document.getElementById('prev-img').src=pUrl;
+    document.getElementById('prev-area').style.display='block';
+    document.getElementById('uzone').style.display='none';
+    document.getElementById('upload-err').innerHTML='';
+  };
+  r.readAsDataURL(f);
+}
+function clearPhoto(){
+  pUrl=null;pB64=null;pMime=null;
+  document.getElementById('fi').value='';document.getElementById('ci').value='';
+  document.getElementById('prev-area').style.display='none';
+  document.getElementById('uzone').style.display='block';
+  document.getElementById('upload-err').innerHTML='';
+}
+function showErr(msg){
+  var s=typeof msg==='object'?JSON.stringify(msg):String(msg||'Unknown error');
+  document.getElementById('upload-err').innerHTML='<div class="alert alert-red" style="margin-top:14px"><span>&#9888;</span><div>'+s+'</div></div>';
+}
+function beginAnalysis(){
+  if(!pB64){showErr('Please select a photo first.');return;}
+  document.getElementById('aimg').src=pUrl;
+  go('analyzing');
+  runSkinAnalysis();
+}
+
+// ══ SKIN ANALYSIS ══════════════════════════════════
+var ASTEPS=['Sending photo to Gemini AI&hellip;','Reading your skin&hellip;','Detecting acne and blemishes&hellip;','Checking redness and irritation&hellip;','Identifying dark spots&hellip;','Measuring skin texture&hellip;','Assessing oiliness and hydration&hellip;','Evaluating fine lines&hellip;','Building your personal profile&hellip;'];
+var _si=null,_pi=null;
+
+function setProgress(p){
+  var c=2*Math.PI*39,ring=document.getElementById('pr');
+  if(ring){ring.style.strokeDasharray=c;ring.style.strokeDashoffset=c-(p/100)*c;}
+  var t=document.getElementById('pr-pct');if(t)t.textContent=Math.round(p)+'%';
+}
+function startUI(){
+  var s=0,p=8;setProgress(p);
+  document.getElementById('a-step').innerHTML=ASTEPS[0];
+  _si=setInterval(function(){s=Math.min(s+1,ASTEPS.length-1);document.getElementById('a-step').innerHTML=ASTEPS[s];},1600);
+  _pi=setInterval(function(){p=Math.min(p+2.5,86);setProgress(p);},600);
+}
+function stopUI(){if(_si){clearInterval(_si);_si=null;}if(_pi){clearInterval(_pi);_pi=null;}}
+
+function runSkinAnalysis(){
+  startUI();
+  var prompt='You are a professional dermatologist. Examine this selfie carefully and analyse the skin.\n\n'
+    +'Score each concern based on what you ACTUALLY see. Be precise and specific to this person:\n'
+    +'- 0-15 = not visible / minimal\n'
+    +'- 16-35 = mild / slight\n'
+    +'- 36-60 = moderate / noticeable\n'
+    +'- 61-80 = elevated / significant\n'
+    +'- 81-100 = severe / very pronounced\n\n'
+    +'Return ONLY this JSON, no other text:\n'
+    +'{"skinScore":75,"hydration":60,"skinAge":25,"skinType":"combination","concerns":{"acne":30,"redness":20,"darkSpots":15,"hyperpigmentation":10,"dryness":25,"oiliness":50,"wrinkles":5,"texture":35},'
+    +'"observations":"Write 3-4 sentences describing exactly what you see in this specific photo.","photoQuality":"good","photoTip":""}';
+
+  callAI(
+    [{role:'user',content:[
+      {type:'image',source:{type:'base64',media_type:pMime,data:pB64}},
+      {type:'text',text:prompt}
+    ]}],
+    900,
+    function(txt){
+      stopUI();setProgress(100);
+      try{
+        var res=safeParseJSON(txt);
+        if(!res||typeof res.concerns!=='object')throw new Error('Incomplete response');
+        setTimeout(function(){renderResults(res);},400);
+      }catch(e){
+        go('upload');showErr('Analysis failed: '+e.message+' — Please try again with a clear, well-lit selfie.');
+      }
+    },
+    function(err){stopUI();go('upload');showErr(err);}
+  );
+}
+
+// ══ CONCERN CONFIG ════════════════════════════════
+var CC={
+  acne:{l:'Acne & Blemishes',ic:'&#128308;',c:'#FF6B47'},
+  redness:{l:'Redness / Irritation',ic:'&#127801;',c:'#F87171'},
+  darkSpots:{l:'Dark Spots',ic:'&#127761;',c:'#A78BFA'},
+  hyperpigmentation:{l:'Hyperpigmentation',ic:'&#129473;',c:'#F59E0B'},
+  dryness:{l:'Dryness',ic:'&#128167;',c:'#60A5FA'},
+  oiliness:{l:'Oiliness',ic:'&#10024;',c:'#2DD4A0'},
+  wrinkles:{l:'Fine Lines & Wrinkles',ic:'&#12336;&#65039;',c:'#C084FC'},
+  texture:{l:'Uneven Texture',ic:'&#128302;',c:'#FB923C'}
+};
+function sev(v){
+  if(v<18)return{t:'Minimal',c:'#2DD4A0'};
+  if(v<38)return{t:'Mild',c:'#60A5FA'};
+  if(v<58)return{t:'Moderate',c:'#F59E0B'};
+  if(v<78)return{t:'Elevated',c:'#FF6B47'};
+  return{t:'High',c:'#F87171'};
+}
+
+// ══ RENDER RESULTS ════════════════════════════════
+function renderResults(res){
+  var c=res.concerns||{},sc=res.skinScore||50;
+  var cc=sc>=70?'#2DD4A0':sc>=45?'#F59E0B':'#FF6B47';
+
+  // Rings
+  document.getElementById('srow').innerHTML=
+    mkRing(sc,134,11,cc,'Overall Score','/100','rs')+
+    mkRing(res.hydration||50,112,9,'#60A5FA','Hydration','/100','rh')+
+    '<div class="sblock"><div class="bigv" id="age-v">&#8212;</div><div class="bigl">Skin Age Est.</div></div>'+
+    mkRing(Math.max(1,8-Object.keys(c).filter(function(k){return c[k]>45;}).length),96,8,'#A78BFA','Clear Zones','/8','rz');
+  requestAnimationFrame(function(){
+    animRing('rs',sc,134,11);
+    animRing('rh',res.hydration||50,112,9);
+    animRing('rz',Math.max(1,8-Object.keys(c).filter(function(k){return c[k]>45;}).length),96,8);
+    animNum('age-v',res.skinAge||25,1400);
+  });
+
+  // Face map
+  document.getElementById('fmap-img').src=pUrl;
+  renderZoneDots(c);
+
+  // Concern bars
+  var bh='';
+  Object.keys(CC).forEach(function(k){
+    var v=c[k]||0,cfg=CC[k],s=sev(v);
+    bh+='<div class="cbar"><div class="cbar-top"><span class="cbar-name">'+cfg.ic+' '+cfg.l+'</span>'
+      +'<div class="cbar-r"><span class="sev" style="color:'+s.c+';background:'+s.c+'18">'+s.t+'</span>'
+      +'<span class="cpct">'+v+'%</span></div></div>'
+      +'<div class="ctrack"><div class="cfill" id="bar-'+k+'" style="background:linear-gradient(90deg,'+cfg.c+'88,'+cfg.c+')"></div></div></div>';
+  });
+  document.getElementById('cbars').innerHTML=bh;
+  setTimeout(function(){
+    Object.keys(CC).forEach(function(k,i){setTimeout(function(){var el=document.getElementById('bar-'+k);if(el)el.style.width=(c[k]||0)+'%';},i*65);});
+  },80);
+
+  // Distribution
+  var dh='';
+  Object.keys(CC).forEach(function(k){
+    var v=c[k]||0,cfg=CC[k],s=sev(v);
+    dh+='<div class="dc" style="background:'+cfg.c+'0d;border-color:'+cfg.c+'22"><div class="dcn">'+cfg.l+'</div><div class="dcv">'+v+'</div><div class="dcs" style="color:'+s.c+'">'+s.t+'</div></div>';
+  });
+  document.getElementById('dgrid').innerHTML=dh;
+
+  // Observations from AI
+  var oh='';
+  if(res.skinType)oh+='<span class="stag">&#127775; '+(res.skinType.charAt(0).toUpperCase()+res.skinType.slice(1))+' Skin</span>';
+  if(res.photoQuality&&res.photoQuality!=='good'&&res.photoTip){
+    oh+='<div class="alert alert-amber" style="margin-bottom:10px"><span>&#128247;</span><div><strong>Photo tip:</strong> '+res.photoTip+'</div></div>';
+  }
+  if(res.observations){
+    oh+='<div class="obs">'+res.observations+'</div>';
+  }
+  document.getElementById('obs-sec').innerHTML=oh;
+
+  // Personalised routine
+  var recs=buildRecs(res),pc={essential:'#F87171',high:'#FF6B47',medium:'#F59E0B',low:'#2DD4A0'};
+  var rh='';
+  recs.forEach(function(r){
+    var cl=pc[r.p]||'#888';
+    rh+='<div class="rc"><div class="rcic">'+r.ic+'</div><div>'
+      +'<div class="rcn"><span class="rctag" style="color:'+cl+';background:'+cl+'18">'+r.tag+'</span>'+r.n+'</div>'
+      +'<div class="rcd">'+r.d+'</div></div></div>';
+  });
+  document.getElementById('rgrid').innerHTML=rh;
+
+  // Advice
+  document.getElementById('advbox').innerHTML=buildAdvice(res);
+
+  // AI product recommendations
+  document.getElementById('ai-prods').innerHTML='<div class="ai-load"><div class="ai-spin"></div><span>Gemini AI is selecting products for your specific skin concerns&hellip;</span></div>';
+  fetchAIProds(res);
+
+  go('results');
+}
+
+// ══ AI PRODUCT RECS ═══════════════════════════════
+function fetchAIProds(res){
+  var c=res.concerns||{};
+  var top=Object.keys(c).sort(function(a,b){return(c[b]||0)-(c[a]||0);}).slice(0,4).map(function(k){return CC[k].l+' '+(c[k]||0)+'%';}).join(', ');
+  var prompt='Dermatologist recommending products. Patient skin type: '+res.skinType+'. Top concerns: '+top+'. '
+    +'Give 4 specific real products for the highest concerns. '
+    +'Return ONLY a JSON array:\n'
+    +'[{"name":"Product Name","brand":"Brand","type":"Serum","why":"Why for this patient specifically.","keyIngredients":["ing1","ing2"],"howToUse":"One sentence.","timeOfDay":"AM","priority":"essential"}]';
+  callAI([{role:'user',content:prompt}],1200,function(txt){
+    try{
+      var prods=safeParseJSON(txt);
+      if(!Array.isArray(prods)||!prods.length)throw new Error('No products returned');
+      var pc={essential:'#F87171',high:'#FF6B47',medium:'#F59E0B'};
+      var h='<div style="background:rgba(45,212,160,.07);border:1px solid rgba(45,212,160,.14);border-radius:12px;padding:10px 15px;font-size:12px;color:#86EFCC;margin-bottom:14px;line-height:1.65">'
+        +'&#129516; Chosen by Gemini AI specifically for your <strong>'+(res.skinType||'skin')+'</strong> type and your individual concern scores. Always patch-test new products.</div>'
+        +'<div class="precs-grid">';
+      prods.forEach(function(p){
+        var cl=pc[p.priority]||'#888';
+        h+='<div class="prec"><div class="prec-top"><div class="prec-name">'+(p.name||'')+'</div><span class="prec-type">'+(p.type||'')+'</span></div>'
+          +'<div class="prec-brand">by '+(p.brand||'')+'</div>'
+          +'<div class="prec-why">'+(p.why||'')+'</div>'
+          +'<div class="prec-ings"><b>Key ingredients:</b> '+(p.keyIngredients||[]).join(', ')+'</div>'
+          +'<div class="prec-ings" style="margin-top:3px"><b>How to use:</b> '+(p.howToUse||'')+'</div>'
+          +'<div class="prec-tags"><span class="ptag ptag-c" style="color:'+cl+';background:'+cl+'18;border-color:'+cl+'30">'+(p.priority||'')+'</span>'
+          +'<span class="ptag ptag-t">'+(p.timeOfDay||'')+'</span></div></div>';
+      });
+      h+='</div>';
+      document.getElementById('ai-prods').innerHTML=h;
+    }catch(e){
+      document.getElementById('ai-prods').innerHTML='<div class="alert alert-amber">Could not load AI product recommendations. Your routine below still applies.</div>';
+    }
+  },function(){
+    document.getElementById('ai-prods').innerHTML='<div class="alert alert-amber">Could not load AI product recommendations. Your routine below still applies.</div>';
+  });
+}
+
+// ══ ROUTINE ENGINE ════════════════════════════════
+function buildRecs(res){
+  var c=res.concerns||{};
+  var T={
+    acne:[[65,'&#129527;','Salicylic Acid 2% Cleanser','Your acne score needs 2% BHA twice daily to actively clear blocked pores and reduce active breakouts.','AM/PM','essential'],
+          [20,'&#129527;','Salicylic Acid 0.5% Cleanser','Gentle BHA keeps pores clear and prevents breakouts without over-drying.','AM/PM','high']],
+    redness:[[52,'&#127807;','Azelaic Acid 10% Serum','Significant redness needs azelaic acid — calms flushing, reduces bacteria, safe even for sensitive skin.','PM','essential'],
+             [15,'&#127807;','Centella Asiatica Serum','Cica calms inflammation and strengthens the skin barrier against irritants.','PM','high']],
+    dryness:[[52,'&#128167;','Rich Ceramide Barrier Cream','Your dryness score requires ceramide and fatty acid cream to fully rebuild the skin barrier.','AM/PM','essential'],
+             [15,'&#128167;','Hyaluronic Acid Serum + Moisturiser','Layer HA under a moisturiser to restore and lock in hydration.','AM/PM','high']],
+    oiliness:[[55,'&#129482;','Niacinamide 10% + Zinc Serum','High oiliness needs niacinamide 10% with zinc to regulate sebum at the source.','AM','essential'],
+              [15,'&#129482;','Niacinamide 5% Serum','Balances oil, minimises pores and evens skin tone.','AM','medium']],
+    darkSpots:[[45,'&#10024;','Alpha Arbutin 2% + Vitamin C','Dark spots need dual brightening — alpha arbutin blocks melanin, Vitamin C fades existing marks.','AM','essential'],
+               [12,'&#10024;','Vitamin C 15% Serum','Daily Vitamin C fades dark spots and prevents new discolouration.','AM','high']],
+    hyperpigmentation:[[45,'&#128161;','Tranexamic Acid 5% Serum','Targets hyperpigmentation by blocking melanin transfer — visible improvement in 4 to 8 weeks.','PM','essential'],
+                       [12,'&#128161;','Niacinamide Brightening Toner','Gradually fades uneven patches by slowing melanin transfer.','AM/PM','medium']],
+    wrinkles:[[45,'&#8987;','Retinol 0.5% Night Treatment','Your wrinkle score warrants retinol three times per week to boost collagen.','PM','essential'],
+              [12,'&#8987;','Retinol 0.25% Starter Serum','Begin retinol twice per week to gently build collagen.','PM','high']],
+    texture:[[45,'&#128302;','Glycolic Acid 10% Toner','Rough texture needs regular exfoliation — glycolic acid resurfaces the skin daily.','PM','essential'],
+             [12,'&#128302;','AHA/BHA Weekly Exfoliant','One to two times per week to smooth texture and improve tone.','Weekly','medium']]
+  };
+  var scored=[];
+  Object.keys(T).forEach(function(k){
+    var v=c[k]||0,o=T[k],ch=v>=o[0][0]?o[0]:v>=o[1][0]?o[1]:null;
+    if(ch)scored.push({sc:v,r:ch});
+  });
+  scored.sort(function(a,b){return b.sc-a.sc;});
+  var out=[{ic:'&#9728;&#65039;',n:'SPF 50+ Broad Spectrum Sunscreen',d:'Non-negotiable every morning — UV worsens every skin concern and undoes every treatment.',tag:'Every AM',p:'essential'}];
+  scored.forEach(function(s){if(out.length<7)out.push({ic:s.r[1],n:s.r[2],d:s.r[3],tag:s.r[4],p:s.r[5]});});
+  if(out.length<5)out.push({ic:'&#128705;',n:'Double Cleanse at Night',d:'Oil cleanser removes SPF and makeup, then gentle water-based cleanser clears the rest.',tag:'PM',p:'low'});
+  return out.slice(0,7);
+}
+function buildAdvice(res){
+  var t=res.skinType||'normal',c=res.concerns||{},parts=[];
+  var ta={
+    oily:'Oily skin: use lightweight non-comedogenic formulas. Niacinamide, BHA and gel moisturisers are your core. Avoid heavy creams and facial oils.',
+    dry:'Dry skin: barrier repair is your first priority. Ceramides, glycerin and occlusives are essential. Never skip moisturiser, even when using actives.',
+    combination:'Combination skin: lighter formulas overall, targeted actives only on the oily T-zone, richer moisturiser on dry areas only.',
+    normal:'Normal skin: maintain your healthy baseline with SPF daily, a gentle routine, and preventive antioxidants.'
+  };
+  parts.push('<strong>'+(t.charAt(0).toUpperCase()+t.slice(1))+' skin:</strong> '+(ta[t]||ta.normal));
+  var hi=Object.keys(c).filter(function(k){return c[k]>55;}).map(function(k){return CC[k].l;});
+  if(hi.length)parts.push('<strong>Highest concerns ('+hi.join(', ')+'):</strong> These need 6 to 8 weeks of consistent targeted treatment before significant improvement. Fewer products used consistently outperforms many products used occasionally.');
+  if(res.sensitivity==='very'||res.sensitivity==='moderate')parts.push('<strong>Sensitive skin:</strong> Introduce one new product at a time. Patch test everything. Avoid fragrance, essential oils and denatured alcohol in every product.');
+  parts.push('<strong>The single most important step:</strong> SPF 50+ broad-spectrum every morning without exception. UV exposure is responsible for the majority of dark spots, premature ageing, and worsened acne scarring. Everything else is undermined without it.');
+  return parts.map(function(p){return '<p>'+p+'</p>';}).join('');
+}
+
+// ══ ZONE DOTS ══════════════════════════════════════
+var ZONES=[
+  {key:'acne',x:53,y:33,l:'Acne Zone'},
+  {key:'redness',x:26,y:50,l:'Redness'},
+  {key:'darkSpots',x:73,y:54,l:'Dark Spots'},
+  {key:'oiliness',x:50,y:18,l:'T-Zone Oiliness'},
+  {key:'dryness',x:19,y:67,l:'Dry Patches'},
+  {key:'wrinkles',x:84,y:37,l:'Fine Lines'}
+];
+function renderZoneDots(c){
+  var w=document.getElementById('fmap');
+  w.querySelectorAll('.zdot').forEach(function(d){d.remove();});
+  ZONES.forEach(function(z){
+    var v=c[z.key]||0,s=sev(v),sz=8+v*.12;
+    var d=document.createElement('div');
+    d.className='zdot';
+    d.style.cssText='left:'+z.x+'%;top:'+z.y+'%;width:'+sz+'px;height:'+sz+'px;background:'+s.c+';box-shadow:0 0 '+(v*.2)+'px '+s.c;
+    d.innerHTML='<div class="ztip">'+z.l+': '+v+'%</div>';
+    w.appendChild(d);
+  });
+}
+
+// ══ PRODUCT SCANNER ═══════════════════════════════
+function doSearch(){
+  var q=document.getElementById('sq').value.trim();
+  if(!q||q.length<2)return;
+  var area=document.getElementById('sarea'),detail=document.getElementById('pdetail');
+  detail.style.display='none';area.style.display='block';
+  area.innerHTML='<div class="sload"><div class="spinner"></div><div style="font-size:13px;color:var(--ts)">Searching for &ldquo;'+q+'&rdquo;&hellip;</div></div>';
+  var isNum=/^\d{6,14}$/.test(q);
+  var url=isNum
+    ?'https://world.openbeautyfacts.org/api/v2/product/'+encodeURIComponent(q)+'.json'
+    :'https://world.openbeautyfacts.org/cgi/search.pl?search_terms='+encodeURIComponent(q)+'&search_simple=1&action=process&json=1&page_size=20&fields=product_name,brands,image_front_small_url,code';
+  fetch(url)
+    .then(function(r){return r.json();})
+    .then(function(data){
+      if(isNum){
+        if(data.status===1&&data.product){area.style.display='none';openProduct(data.product);}
+        else area.innerHTML='<div class="smsg">No product found for barcode <strong>'+q+'</strong>. Try searching by name.</div>';
+      } else {
+        var list=(data.products||[]).filter(function(p){return p.product_name;});
+        if(!list.length){area.innerHTML='<div class="smsg">No products found for &ldquo;'+q+'&rdquo;. Try a different name or spelling.</div>';return;}
+        var h='<div class="pgrid">';
+        list.forEach(function(p){
+          h+='<div class="pcard" onclick="loadProduct(\''+encodeURIComponent(p.code||'')+'\')">'
+            +'<img class="pcard-img" src="'+(p.image_front_small_url||'')+'" onerror="this.src=\'\';this.style.background=\'var(--s3)\'" alt=""/>'
+            +'<div class="pcard-name">'+(p.product_name||'Unknown Product')+'</div>'
+            +'<div class="pcard-brand">'+(p.brands||'')+'</div></div>';
+        });
+        h+='</div>';
+        area.innerHTML=h;
+      }
+    })
+    .catch(function(){area.innerHTML='<div class="smsg" style="color:#FCA5A5">Search failed. Check your internet connection.</div>';});
+}
+
+function loadProduct(enc){
+  var code=decodeURIComponent(enc);
+  document.getElementById('sarea').innerHTML='<div class="sload"><div class="spinner"></div><div style="font-size:13px;color:var(--ts)">Loading product&hellip;</div></div>';
+  fetch('https://world.openbeautyfacts.org/api/v2/product/'+code+'.json')
+    .then(function(r){return r.json();})
+    .then(function(data){
+      if(data.status===1&&data.product){document.getElementById('sarea').style.display='none';openProduct(data.product);}
+      else document.getElementById('sarea').innerHTML='<div class="smsg">Could not load product. Please try again.</div>';
+    })
+    .catch(function(){document.getElementById('sarea').innerHTML='<div class="smsg" style="color:#FCA5A5">Failed to load. Check your connection.</div>';});
+}
+
+function openProduct(p){
+  var detail=document.getElementById('pdetail');detail.style.display='block';
+  var name=p.product_name||p.product_name_en||'Unknown Product';
+  var brand=p.brands||'',img=p.image_front_url||p.image_url||'';
+  var raw=p.ingredients_text||p.ingredients_text_en||p.ingredients_text_fr||'';
+  if(!raw&&p.ingredients)raw=p.ingredients.map(function(i){return i.text||i.id||'';}).join(', ');
+
+  if(!raw){
+    document.getElementById('pdetail-content').innerHTML=
+      '<div class="phdr"><div class="phdr-inner">'
+      +(img?'<img class="phdr-img" src="'+img+'" onerror="this.style.display=\'none\'" alt=""/>':'')
+      +'<div class="phdr-info"><div class="pname">'+name+'</div><div class="pbrand">'+brand+'</div>'
+      +'<div style="font-size:13px;color:var(--tm);margin-top:10px;line-height:1.75">No ingredient list available in the database for this product.</div>'
+      +'</div></div></div>';
+    window.scrollTo(0,document.getElementById('pdetail').offsetTop-68);return;
+  }
+
+  // Show loading while AI analyses
+  document.getElementById('pdetail-content').innerHTML=
+    '<div class="phdr"><div class="phdr-inner">'
+    +(img?'<img class="phdr-img" src="'+img+'" onerror="this.style.display=\'none\'" alt=""/>':'')
+    +'<div class="phdr-info"><div class="pname">'+name+'</div><div class="pbrand">'+brand+'</div></div></div></div>'
+    +'<div class="ai-load"><div class="ai-spin"></div><span>Gemini AI is analysing every ingredient in this product&hellip;</span></div>';
+  window.scrollTo(0,document.getElementById('pdetail').offsetTop-68);
+  analyseProductWithAI(name,brand,img,raw);
+}
+
+function closeDetail(){
+  document.getElementById('pdetail').style.display='none';
+  document.getElementById('sarea').style.display='block';
+}
+
+function analyseProductWithAI(name,brand,img,raw){
+  var prompt='You are a cosmetic chemist. Analyse this skincare product.\n'
+    +'Product: '+name+' by '+(brand||'Unknown')+'\n'
+    +'Ingredients: '+raw.substring(0,3000)+'\n\n'
+    +'Analyse every ingredient. Return ONLY this JSON:\n'
+    +'{"overallRating":80,"safetyScore":85,"efficacyScore":75,"verdict":"safe",'
+    +'"summary":"2-3 sentences about what this product does and who it suits.",'
+    +'"suitableFor":["normal skin","dry skin"],"avoidIf":[],'
+    +'"ingredients":[{"name":"Aqua","role":"Water base","safety":"safe","benefit":"base","note":""},'
+    +'{"name":"Glycerin","role":"Humectant — draws moisture into skin","safety":"safe","benefit":"hydration","note":""}],'
+    +'"howToUse":"Apply to clean skin morning and evening.",'
+    +'"layeringNote":"Can be layered with most actives."}\n\n'
+    +'For EVERY ingredient: safety=safe/caution/avoid, benefit=hydration/brightening/anti-aging/soothing/acne/exfoliation/SPF/barrier/antioxidant/preservation/texture/base/none, note=explain if caution or avoid else empty.';
+
+  callAI([{role:'user',content:prompt}],3000,function(txt){
+    try{
+      var r=safeParseJSON(txt);
+      renderProductDetail(name,brand,img,raw,r);
+    }catch(e){
+      document.getElementById('pdetail-content').innerHTML+='<div class="alert alert-red">&#9888; Could not analyse ingredients: '+e.message+'</div>';
+    }
+  },function(err){
+    document.getElementById('pdetail-content').innerHTML+='<div class="alert alert-red">&#9888; '+err+'</div>';
+  });
+}
+
+function renderProductDetail(name,brand,img,raw,r){
+  var vm={
+    safe:{cls:'pb-safe',lbl:'&#10003; Generally Safe'},
+    caution:{cls:'pb-caution',lbl:'&#9888; Use with Caution'},
+    avoid:{cls:'pb-avoid',lbl:'&#10005; Contains Concerns'}
+  };
+  var v=vm[r.verdict]||vm.caution;
+  var dots={safe:'#2DD4A0',caution:'#F59E0B',avoid:'#F87171'};
+  function sc(n){return n>=75?'#2DD4A0':n>=50?'#F59E0B':'#F87171';}
+  var sv=Math.round((r.overallRating||0)/20),stars='';
+  for(var i=1;i<=5;i++)stars+='<span style="font-size:18px;color:'+(i<=sv?'#F59E0B':'var(--ts)')+'">&#9733;</span>';
+
+  var concerns=(r.ingredients||[]).filter(function(x){return x.safety!=='safe';});
+  var cbh='';
+  if(concerns.length){
+    cbh='<div class="cblock"><div class="cblock-t">&#9888; Ingredients to Note</div>';
+    concerns.forEach(function(x){
+      cbh+='<div class="crow"><div class="cdot" style="background:'+dots[x.safety]+'"></div>'
+        +'<div><div class="cname">'+x.name+'</div>'+(x.note?'<div class="cnote">'+x.note+'</div>':'')+'</div></div>';
+    });
+    cbh+='</div>';
+  }
+
+  var ih='';
+  (r.ingredients||[]).forEach(function(ing){
+    var dc=dots[ing.safety]||'var(--ts)';
+    var bt=ing.benefit&&ing.benefit!=='none'&&ing.benefit!=='base'&&ing.benefit!=='preservation'&&ing.benefit!=='texture'
+      ?'<span class="itag itag-b">'+ing.benefit+'</span>':'';
+    var ct=ing.safety==='caution'?'<span class="itag itag-c">caution</span>':'';
+    var at=ing.safety==='avoid'?'<span class="itag itag-a">concern</span>':'';
+    ih+='<div class="irow"><div class="idot" style="background:'+dc+'"></div>'
+      +'<div style="flex:1"><div class="iname">'+ing.name+'</div>'
+      +'<div class="irole">'+ing.role+'</div>'
+      +(ing.note?'<div class="inote">&#9888; '+ing.note+'</div>':'')
+      +'<div class="itags">'+bt+ct+at+'</div></div></div>';
+  });
+
+  var sf=(r.ingredients||[]).filter(function(x){return x.safety==='safe';}).length;
+  var cf=(r.ingredients||[]).filter(function(x){return x.safety==='caution';}).length;
+  var af=(r.ingredients||[]).filter(function(x){return x.safety==='avoid';}).length;
+
+  document.getElementById('pdetail-content').innerHTML=
+    '<div class="phdr"><div class="phdr-inner">'
+    +(img?'<img class="phdr-img" src="'+img+'" onerror="this.style.display=\'none\'" alt=""/>':'')
+    +'<div class="phdr-info"><div class="pname">'+name+'</div><div class="pbrand">'+(brand||'')+'</div>'
+    +'<div class="pbadges"><span class="pbadge '+v.cls+'">'+v.lbl+'</span>'
+    +(r.suitableFor||[]).slice(0,2).map(function(s){return '<span class="pbadge" style="background:rgba(167,139,250,.1);color:var(--purple);border-color:rgba(167,139,250,.2)">&#10003; '+s+'</span>';}).join('')+'</div>'
+    +'<div>'+stars+'</div></div></div></div>'
+
+    +'<div class="stiles">'
+    +'<div class="stile"><div class="stile-n" style="color:'+sc(r.overallRating||0)+'">'+(r.overallRating||'&mdash;')+'</div><div class="stile-l">Overall</div></div>'
+    +'<div class="stile"><div class="stile-n" style="color:'+sc(r.safetyScore||0)+'">'+(r.safetyScore||'&mdash;')+'</div><div class="stile-l">Safety</div></div>'
+    +'<div class="stile"><div class="stile-n" style="color:'+sc(r.efficacyScore||0)+'">'+(r.efficacyScore||'&mdash;')+'</div><div class="stile-l">Efficacy</div></div>'
+    +'<div class="stile"><div class="stile-n" style="color:var(--teal)">'+sf+'</div><div class="stile-l">Safe</div></div>'
+    +'<div class="stile"><div class="stile-n" style="color:var(--amber)">'+cf+'</div><div class="stile-l">Caution</div></div>'
+    +'<div class="stile"><div class="stile-n" style="color:var(--red)">'+af+'</div><div class="stile-l">Concerns</div></div>'
+    +'</div>'
+
+    +'<div class="ai-sum">'+(r.summary||'')+'</div>'
+    +cbh
+    +(r.howToUse?'<div style="background:var(--s2);border:1px solid var(--b1);border-radius:13px;padding:12px 15px;font-size:13px;color:var(--tm);margin-bottom:13px;line-height:1.75"><strong style="color:var(--text)">&#128134; How to use:</strong> '+r.howToUse+'</div>':'')
+    +((r.avoidIf||[]).length?'<div style="background:rgba(248,113,113,.08);border:1px solid rgba(248,113,113,.15);border-radius:13px;padding:12px 15px;font-size:12px;color:#FCA5A5;margin-bottom:13px;line-height:1.65">&#128683; <strong>Avoid if:</strong> '+r.avoidIf.join(' &middot; ')+'</div>':'')
+    +(r.layeringNote?'<div style="background:rgba(45,212,160,.07);border:1px solid rgba(45,212,160,.15);border-radius:13px;padding:12px 15px;font-size:12px;color:#86EFCC;margin-bottom:13px;line-height:1.65">'+r.layeringNote+'</div>':'')
+
+    +'<div class="ingsec"><div class="ingsec-t">Full Ingredient Breakdown — AI Rated</div>'
+    +'<div class="ingsec-c">'+(r.ingredients||[]).length+' ingredients analysed by Gemini AI &mdash; '+sf+' safe, '+cf+' caution, '+af+' concerns</div>'
+    +'<div class="ing-legend">'
+    +'<span><div class="ldot" style="background:#2DD4A0"></div>Safe / Beneficial</span>'
+    +'<span><div class="ldot" style="background:#F59E0B"></div>Use with caution</span>'
+    +'<span><div class="ldot" style="background:#F87171"></div>Concern / Avoid</span>'
+    +'</div>'
+    +'<div>'+ih+'</div></div>';
+}
+
+// ══ RING & ANIMATION HELPERS ══════════════════════
+function mkRing(val,size,sw,color,label,sub,id){
+  var r=(size-sw)/2,circ=2*Math.PI*r;
+  return '<div class="sblock"><div class="rw" style="width:'+size+'px;height:'+size+'px">'
+    +'<svg width="'+size+'" height="'+size+'" viewBox="0 0 '+size+' '+size+'" style="transform:rotate(-90deg)">'
+    +'<circle class="rt" cx="'+(size/2)+'" cy="'+(size/2)+'" r="'+r+'" stroke-width="'+sw+'" stroke="rgba(255,255,255,.06)"/>'
+    +'<circle class="rf" id="'+id+'" cx="'+(size/2)+'" cy="'+(size/2)+'" r="'+r+'" stroke-width="'+sw+'" stroke="'+color+'" stroke-dasharray="'+circ+'" stroke-dashoffset="'+circ+'"/>'
+    +'</svg><div class="ri"><span class="rnum" style="font-size:'+(size>124?26:size>104?21:17)+'px" id="'+id+'-v">0</span><span class="runit">'+sub+'</span></div>'
+    +'</div><span class="slbl">'+label+'</span></div>';
+}
+function animRing(id,target,size,sw){
+  var r=(size-sw)/2,circ=2*Math.PI*r;
+  var el=document.getElementById(id),vl=document.getElementById(id+'-v');
+  if(!el||!vl)return;
+  var st=null;
+  (function step(ts){
+    if(!st)st=ts;
+    var p=Math.min((ts-st)/1700,1),e=p<.5?2*p*p:-1+(4-2*p)*p,cur=Math.round(e*target);
+    el.style.strokeDashoffset=circ-(cur/100)*circ;vl.textContent=cur;
+    if(p<1)requestAnimationFrame(step);
+  })(performance.now());
+}
+function animNum(id,target,dur){
+  var el=document.getElementById(id);if(!el)return;
+  var st=null;
+  (function step(ts){
+    if(!st)st=ts;
+    var p=Math.min((ts-st)/(dur||1400),1),e=p<.5?2*p*p:-1+(4-2*p)*p;
+    el.textContent=Math.round(e*target);
+    if(p<1)requestAnimationFrame(step);
+  })(performance.now());
+}
+</script>
+</body>
+</html>
